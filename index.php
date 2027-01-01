@@ -164,10 +164,10 @@ function ytdlpGet($id, &$log) {
         if ($u !== "") { $log .= "[cache] ok\n"; return $u; }
     }
 
-    $tries = [
-        ["android_vr", "96/95/94/93/best"],
-        ["ios",        "96/95/94/93/best"],
-        ["android",    "96/95/94/93/22/18"],
+     $tries = [
+        ["tv",         "96/95/94/93/best"],
+        ["web_safari", "96/95/94/93/22/18/best"],
+        ["mweb",       "96/95/94/93/18/best"],
     ];
 
     foreach ($tries as [$client, $format]) {
