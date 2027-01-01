@@ -2,7 +2,6 @@
 header("Access-Control-Allow-Origin: *");
 header("Cache-Control: no-store, no-cache, must-revalidate");
 set_time_limit(0);
-ignore_user_abort(false);
 
 $debug  = isset($_GET["debug"]);
 $ytDlp  = "yt-dlp";
@@ -118,7 +117,6 @@ function proxy($url) {
         exit;
     }
 
-    // seg.ts vb.
     $ch = curl_init($url);
     $h  = ['User-Agent: Mozilla/5.0'];
     if (!empty($_SERVER['HTTP_RANGE'])) $h[] = 'Range: ' . $_SERVER['HTTP_RANGE'];
@@ -174,8 +172,11 @@ function ytdlpGet($id, &$log) {
 
     foreach ($tries as [$client, $format]) {
         $cmd = "timeout 30 " . escapeshellarg($ytDlp)
-            . " --ignore-config --no-warnings --no-playlist --no-cache-dir --force-ipv4 --socket-timeout 15"
-            . " --extractor-args " . escapeshellarg("youtube:player_client=" . $client . ";fetch_pot=always")
+            . " --ignore-config --no-warnings --no-playlist --no-cache-dir --force-ipv4 --socket-timeout 15";
+        if (file_exists("/app/cookies.txt")) {
+            $cmd .= " --cookies /app/cookies.txt";
+        }
+        $cmd .= " --extractor-args " . escapeshellarg("youtube:player_client=" . $client . ";fetch_pot=always")
             . " --extractor-args " . escapeshellarg("youtubepot-bgutilhttp:base_url=http://127.0.0.1:4416")
             . " -g -f " . escapeshellarg($format)
             . " " . escapeshellarg("https://www.youtube.com/watch?v=" . $id);
